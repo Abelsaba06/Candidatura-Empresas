@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: candidaturas-db
+    environment:
+      POSTGRES_DB: candidaturas
+      POSTGRES_USER: Abelsaba06
+      POSTGRES_PASSWORD: dzQe9300#
+    ports:
+      - "5432:5432"
+    volumes:
+      - candidaturas-data:/var/lib/postgresql/data
+
+volumes:
+  candidaturas-data:
