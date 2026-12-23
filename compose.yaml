@@ -4,8 +4,8 @@ services:
     container_name: candidaturas-db
     environment:
       POSTGRES_DB: candidaturas
-      POSTGRES_USER: Abelsaba06
-      POSTGRES_PASSWORD: dzQe9300#
+      POSTGRES_USER: candidatura
+      POSTGRES_PASSWORD: candidatura#
     ports:
       - "5432:5432"
     volumes:
