@@ -1,0 +1,14 @@
+<header class="app-header">
+  <a class="brand" routerLink="/candidaturas">Candidaturas</a>
+
+  @if (usuario(); as usuarioActual) {
+    <div class="session">
+      <span>{{ usuarioActual.nombre }}</span>
+      <button type="button" class="secondary-button" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+  }
+</header>
+
+<router-outlet />

@@ -1,0 +1,71 @@
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="registro-title">
+    <p class="eyebrow">Gestor de candidaturas</p>
+    <h1 id="registro-title">Crea tu cuenta</h1>
+    <p class="auth-intro">
+      Registra tus ofertas y sigue cada proceso desde un solo sitio.
+    </p>
+
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      <label for="registro-nombre">Nombre</label>
+      <input
+        id="registro-nombre"
+        type="text"
+        formControlName="nombre"
+        autocomplete="name"
+        placeholder="Tu nombre"
+      />
+      @if (
+        formulario.controls.nombre.touched &&
+        formulario.controls.nombre.invalid
+      ) {
+        <small class="field-error">El nombre es obligatorio.</small>
+      }
+
+      <label for="registro-email">Email</label>
+      <input
+        id="registro-email"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        placeholder="tu@email.com"
+      />
+      @if (
+        formulario.controls.email.touched &&
+        formulario.controls.email.invalid
+      ) {
+        <small class="field-error">Introduce un email válido.</small>
+      }
+
+      <label for="registro-password">Contraseña</label>
+      <input
+        id="registro-password"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        placeholder="Mínimo 8 caracteres"
+      />
+      @if (
+        formulario.controls.password.touched &&
+        formulario.controls.password.invalid
+      ) {
+        <small class="field-error">
+          La contraseña debe tener al menos 8 caracteres.
+        </small>
+      }
+
+      <button type="submit" [disabled]="cargando()">
+        {{ cargando() ? 'Creando cuenta…' : 'Crear cuenta' }}
+      </button>
+    </form>
+
+    <p class="auth-switch">
+      ¿Ya tienes cuenta?
+      <a routerLink="/login">Inicia sesión</a>
+    </p>
+  </section>
+</main>

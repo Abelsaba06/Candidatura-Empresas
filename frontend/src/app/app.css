@@ -1,0 +1,34 @@
+.app-header {
+  align-items: center;
+  background: #ffffff;
+  border-bottom: 1px solid #dbe3ec;
+  display: flex;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 0 clamp(20px, 5vw, 64px);
+}
+
+.brand {
+  color: #12355b;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.session {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+}
+
+.secondary-button {
+  background: transparent;
+  border: 1px solid #b8c6d6;
+  color: #12355b;
+  padding: 8px 14px;
+  width: auto;
+}
+
+.secondary-button:hover {
+  background: #edf3f8;
+}

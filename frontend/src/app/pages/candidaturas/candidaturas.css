@@ -1,0 +1,173 @@
+.page-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+}
+
+.page-heading p:last-child {
+  color: #5b7185;
+}
+
+.refresh-button {
+  margin-top: 12px;
+  width: auto;
+}
+
+.success-message {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  color: #065f46;
+  padding: 12px 14px;
+}
+
+.layout {
+  align-items: start;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+  margin-top: 28px;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #dbe3ec;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgb(18 53 91 / 8%);
+  padding: 26px;
+}
+
+.panel h2 {
+  color: #12355b;
+  margin-top: 0;
+}
+
+.panel form {
+  display: grid;
+  gap: 10px;
+}
+
+.panel label {
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.panel input,
+.panel select,
+.panel textarea {
+  border: 1px solid #b8c6d6;
+  border-radius: 10px;
+  padding: 11px 13px;
+  width: 100%;
+}
+
+.panel textarea {
+  resize: vertical;
+}
+
+.panel input:focus,
+.panel select:focus,
+.panel textarea:focus {
+  border-color: #1769aa;
+  outline: 3px solid rgb(23 105 170 / 18%);
+}
+
+.panel form button {
+  margin-top: 16px;
+}
+
+.empty-state {
+  background: #f3f6fa;
+  border: 1px dashed #b8c6d6;
+  border-radius: 12px;
+  color: #5b7185;
+  padding: 28px;
+  text-align: center;
+}
+
+.cards {
+  display: grid;
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid #dbe3ec;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.card-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.card h3 {
+  color: #12355b;
+  margin: 0 0 4px;
+}
+
+.card-heading p,
+.meta {
+  color: #5b7185;
+  margin: 0;
+}
+
+.status-badge {
+  background: #e0f2fe;
+  border-radius: 999px;
+  color: #075985;
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 6px 10px;
+}
+
+.description,
+.notes {
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.card-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.card-actions select {
+  min-width: 170px;
+  width: auto;
+}
+
+.delete-button {
+  background: #fff1f2;
+  color: #be123c;
+  width: auto;
+}
+
+.delete-button:hover:not(:disabled) {
+  background: #ffe4e6;
+}
+
+.sr-only {
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .page-heading {
+    flex-direction: column;
+  }
+}

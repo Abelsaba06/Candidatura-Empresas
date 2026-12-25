@@ -1,0 +1,185 @@
+<main class="page">
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Panel personal</p>
+      <h1>Hola, {{ usuario()?.nombre }}</h1>
+      <p>
+        Tienes {{ candidaturas().length }}
+        {{ candidaturas().length === 1 ? 'candidatura' : 'candidaturas' }}
+        registrada{{ candidaturas().length === 1 ? '' : 's' }}.
+      </p>
+    </div>
+
+    <button type="button" class="refresh-button" (click)="cargar()">
+      Actualizar
+    </button>
+  </section>
+
+  @if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (mensaje()) {
+    <p class="success-message" role="status">{{ mensaje() }}</p>
+  }
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="nueva-candidatura">
+      <h2 id="nueva-candidatura">Nueva candidatura</h2>
+
+      <form [formGroup]="formulario" (ngSubmit)="crear()" novalidate>
+        <label for="empresa">Empresa *</label>
+        <input
+          id="empresa"
+          type="text"
+          formControlName="empresa"
+          placeholder="Nombre de la empresa"
+        />
+        @if (
+          formulario.controls.empresa.touched &&
+          formulario.controls.empresa.invalid
+        ) {
+          <small class="field-error">La empresa es obligatoria.</small>
+        }
+
+        <label for="puesto">Puesto *</label>
+        <input
+          id="puesto"
+          type="text"
+          formControlName="puesto"
+          placeholder="Desarrollador web junior"
+        />
+        @if (
+          formulario.controls.puesto.touched &&
+          formulario.controls.puesto.invalid
+        ) {
+          <small class="field-error">El puesto es obligatorio.</small>
+        }
+
+        <label for="url">Enlace de la oferta</label>
+        <input
+          id="url"
+          type="url"
+          formControlName="url"
+          placeholder="https://…"
+        />
+
+        <label for="estado">Estado</label>
+        <select id="estado" formControlName="estado">
+          @for (estado of estados; track estado.valor) {
+            <option [value]="estado.valor">{{ estado.etiqueta }}</option>
+          }
+        </select>
+
+        <label for="fecha-aplicacion">Fecha de aplicación</label>
+        <input
+          id="fecha-aplicacion"
+          type="date"
+          formControlName="fechaAplicacion"
+        />
+
+        <label for="descripcion">Descripción de la oferta</label>
+        <textarea
+          id="descripcion"
+          formControlName="descripcion"
+          rows="6"
+          placeholder="Pega aquí los requisitos de la oferta. La usaremos en la sesión de IA."
+        ></textarea>
+
+        <label for="notas">Notas</label>
+        <textarea
+          id="notas"
+          formControlName="notas"
+          rows="3"
+          placeholder="Contacto, próximos pasos, dudas para la entrevista…"
+        ></textarea>
+
+        <button type="submit" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar candidatura' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-candidaturas">
+      <h2 id="mis-candidaturas">Mis candidaturas</h2>
+
+      @if (cargando()) {
+        <p class="empty-state">Cargando candidaturas…</p>
+      } @else if (candidaturas().length === 0) {
+        <p class="empty-state">
+          Todavía no tienes candidaturas. Añade la primera con el formulario.
+        </p>
+      } @else {
+        <div class="cards">
+          @for (candidatura of candidaturas(); track candidatura.id) {
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <h3>{{ candidatura.puesto }}</h3>
+                  <p>{{ candidatura.empresa }}</p>
+                </div>
+
+                <span class="status-badge">
+                  {{ etiquetaEstado(candidatura.estado) }}
+                </span>
+              </div>
+
+              @if (candidatura.fechaAplicacion) {
+                <p class="meta">
+                  Aplicada el
+                  {{ candidatura.fechaAplicacion | date: 'dd/MM/yyyy' }}
+                </p>
+              }
+
+              @if (candidatura.descripcion) {
+                <p class="description">{{ candidatura.descripcion }}</p>
+              }
+
+              @if (candidatura.notas) {
+                <p class="notes">
+                  <strong>Notas:</strong> {{ candidatura.notas }}
+                </p>
+              }
+
+              <div class="card-actions">
+                @if (candidatura.url) {
+                  <a
+                    [href]="candidatura.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Ver oferta
+                  </a>
+                }
+
+                <label>
+                  <span class="sr-only">
+                    Cambiar estado de {{ candidatura.puesto }}
+                  </span>
+                  <select
+                    [value]="candidatura.estado"
+                    (change)="cambiarEstado(candidatura, $event)"
+                  >
+                    @for (estado of estados; track estado.valor) {
+                      <option [value]="estado.valor">
+                        {{ estado.etiqueta }}
+                      </option>
+                    }
+                  </select>
+                </label>
+
+                <button
+                  type="button"
+                  class="delete-button"
+                  (click)="eliminar(candidatura)"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</main>
