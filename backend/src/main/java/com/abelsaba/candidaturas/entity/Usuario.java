@@ -23,7 +23,18 @@ public class Usuario {
     @Column(nullable = false, updatable = false)
     private LocalDateTime creadaEn;
 
+    @Column(columnDefinition = "TEXT")
+    private String perfilProfesional;
+
     protected Usuario() {
+    }
+
+    public String getPerfilProfesional() {
+        return perfilProfesional;
+    }
+
+    public void setPerfilProfesional(String perfilProfesional) {
+        this.perfilProfesional = perfilProfesional;
     }
 
     public Usuario(String nombre, String email, String passwordHash) {

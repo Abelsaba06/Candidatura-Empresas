@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { AnalisisEncaje } from '../models/analisis.models';
 
 import { API_URL } from '../core/api.config';
 import {
@@ -30,5 +31,8 @@ export class CandidaturasService {
 
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
+  }
+  analizar(id: number): Observable<AnalisisEncaje> {
+    return this.http.post<AnalisisEncaje>(`${this.url}/${id}/analisis`, {});
   }
 }

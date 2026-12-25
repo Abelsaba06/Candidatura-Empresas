@@ -22,6 +22,46 @@
   @if (mensaje()) {
     <p class="success-message" role="status">{{ mensaje() }}</p>
   }
+  <section class="panel perfil-panel">
+    <div class="perfil-header">
+      <div>
+        <h2>Mi perfil profesional</h2>
+        <p>
+          La IA comparará este perfil con la descripción de cada oferta.
+          Incluye formación, experiencia, tecnologías e idiomas.
+        </p>
+      </div>
+    </div>
+
+    <form [formGroup]="perfilForm" (ngSubmit)="guardarPerfil()">
+      <label for="perfil-profesional">Perfil para el análisis de encaje</label>
+
+      <textarea
+        id="perfil-profesional"
+        rows="6"
+        maxlength="8000"
+        formControlName="perfilProfesional"
+        placeholder="Ejemplo: Desarrollador web junior con DAW, prácticas con Angular y Spring Boot, PostgreSQL, Docker, Git e inglés B1..."
+      ></textarea>
+
+      <div class="perfil-acciones">
+        <span>
+          {{ perfilForm.controls.perfilProfesional.value.length }} / 8000 caracteres
+        </span>
+
+        <button
+          type="submit"
+          [disabled]="cargandoPerfil() || guardandoPerfil() || perfilForm.invalid"
+        >
+          @if (guardandoPerfil()) {
+            Guardando perfil...
+          } @else {
+            Guardar perfil
+          }
+        </button>
+      </div>
+    </form>
+  </section>
 
   <div class="layout">
     <section class="panel" aria-labelledby="nueva-candidatura">
@@ -170,11 +210,81 @@
 
                 <button
                   type="button"
+                  class="analizar-button"
+                  [disabled]="analizandoId() === candidatura.id || !candidatura.descripcion"
+                  (click)="analizar(candidatura)"
+                >
+                  @if (analizandoId() === candidatura.id) {
+                    Analizando...
+                  } @else {
+                    Analizar encaje con IA
+                  }
+                </button>
+
+                <button
+                  type="button"
                   class="delete-button"
                   (click)="eliminar(candidatura)"
                 >
                   Eliminar
                 </button>
+                @if (analisisPorId()[candidatura.id]; as analisis) {
+                  <section class="analisis" aria-label="Análisis de encaje con IA">
+                    <div class="analisis-header">
+                      <div class="puntuacion">
+                        <strong>{{ analisis.puntuacion }}</strong>
+                        <span>/ 100</span>
+                      </div>
+
+                      <div>
+                        <h3>Análisis de encaje</h3>
+                        <p>{{ analisis.resumen }}</p>
+                      </div>
+                    </div>
+
+                    <div class="analisis-grid">
+                      @if (analisis.requisitosCumplidos.length) {
+                        <div>
+                          <h4>Requisitos que cumples</h4>
+                          <ul>
+                            @for (requisito of analisis.requisitosCumplidos; track requisito) {
+                              <li>{{ requisito }}</li>
+                            }
+                          </ul>
+                        </div>
+                      }
+
+                      @if (analisis.requisitosFaltantes.length) {
+                        <div>
+                          <h4>Requisitos que faltan o no constan</h4>
+                          <ul>
+                            @for (requisito of analisis.requisitosFaltantes; track requisito) {
+                              <li>{{ requisito }}</li>
+                            }
+                          </ul>
+                        </div>
+                      }
+
+                      @if (analisis.queDestacar.length) {
+                        <div>
+                          <h4>Qué destacar</h4>
+                          <ul>
+                            @for (punto of analisis.queDestacar; track punto) {
+                              <li>{{ punto }}</li>
+                            }
+                          </ul>
+                        </div>
+                      }
+                    </div>
+
+                    @if (analisis.recomendacion) {
+                      <p class="recomendacion">
+                        <strong>Recomendación:</strong>
+                        {{ analisis.recomendacion }}
+                      </p>
+                    }
+                  </section>
+                }
               </div>
             </article>
           }

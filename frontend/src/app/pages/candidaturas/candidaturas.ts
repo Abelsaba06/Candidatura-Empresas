@@ -1,8 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { AnalisisEncaje } from '../../models/analisis.models';
+import { PerfilService } from '../../services/perfil.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
+
 
 import { AuthService } from '../../core/auth.service';
 import {
@@ -23,6 +26,7 @@ export class Candidaturas implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly candidaturasService = inject(CandidaturasService);
+  private readonly perfilService = inject(PerfilService);
 
   readonly usuario = this.authService.usuario;
   readonly estados = ESTADOS_CANDIDATURA;
@@ -33,6 +37,15 @@ export class Candidaturas implements OnInit {
   readonly error = signal<string | null>(null);
   readonly mensaje = signal<string | null>(null);
 
+  readonly cargandoPerfil = signal(false);
+  readonly guardandoPerfil = signal(false);
+  readonly analizandoId = signal<number | null>(null);
+  readonly analisisPorId = signal<Record<number, AnalisisEncaje>>({});
+
+  readonly perfilForm = this.formBuilder.nonNullable.group({
+    perfilProfesional: ['', [Validators.maxLength(8000)]],
+  });
+
   readonly formulario = this.formBuilder.nonNullable.group({
     empresa: ['', [Validators.required, Validators.maxLength(150)]],
     puesto: ['', [Validators.required, Validators.maxLength(150)]],
@@ -42,9 +55,11 @@ export class Candidaturas implements OnInit {
     fechaAplicacion: [''],
     notas: [''],
   });
+  
 
   ngOnInit(): void {
     this.cargar();
+    this.cargarPerfil();
   }
 
   cargar(): void {
@@ -193,5 +208,82 @@ export class Candidaturas implements OnInit {
     }
 
     return `No se ha podido ${accion}. Inténtalo de nuevo.`;
+  }
+
+  cargarPerfil(): void {
+  this.cargandoPerfil.set(true);
+
+  this.perfilService
+    .obtener()
+    .pipe(finalize(() => this.cargandoPerfil.set(false)))
+    .subscribe({
+      next: (perfil) => {
+        this.perfilForm.patchValue({
+          perfilProfesional: perfil.perfilProfesional ?? '',
+        });
+      },
+      error: () => {
+        this.error.set('No se ha podido cargar tu perfil profesional.');
+      },
+    });
+}
+
+guardarPerfil(): void {
+  if (this.perfilForm.invalid) {
+    this.perfilForm.markAllAsTouched();
+    return;
+  }
+
+  const texto = this.perfilForm.controls.perfilProfesional.value.trim();
+
+  this.guardandoPerfil.set(true);
+  this.error.set(null);
+  this.mensaje.set(null);
+
+  this.perfilService
+    .actualizar({ perfilProfesional: texto || null })
+    .pipe(finalize(() => this.guardandoPerfil.set(false)))
+    .subscribe({
+      next: (perfil) => {
+        this.perfilForm.patchValue({
+          perfilProfesional: perfil.perfilProfesional ?? '',
+        });
+        this.mensaje.set('Perfil profesional guardado correctamente.');
+      },
+      error: () => {
+        this.error.set('No se ha podido guardar tu perfil profesional.');
+      },
+    });
+}
+
+analizar(candidatura: Candidatura): void {
+  this.analizandoId.set(candidatura.id);
+  this.error.set(null);
+  this.mensaje.set(null);
+
+  this.candidaturasService
+    .analizar(candidatura.id)
+    .pipe(finalize(() => this.analizandoId.set(null)))
+    .subscribe({
+      next: (analisis) => {
+        this.analisisPorId.update((actual) => ({
+          ...actual,
+          [candidatura.id]: analisis,
+        }));
+      },
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 400) {
+          this.error.set(
+            'Antes de analizar, guarda tu perfil y comprueba que la candidatura tiene descripción.',
+          );
+        } else if (error.status === 401) {
+          this.error.set('Tu sesión ha caducado. Cierra sesión y vuelve a entrar.');
+        } else if (error.status === 502 || error.status === 503) {
+          this.error.set('La IA no está disponible ahora mismo. Inténtalo de nuevo en unos minutos.');
+        } else {
+          this.error.set('No se ha podido analizar esta candidatura.');
+        }
+      },
+    });
   }
 }
